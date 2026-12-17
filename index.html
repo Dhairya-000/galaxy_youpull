@@ -1,0 +1,793 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090b1b">
+<title>Galaxy Video Downloader</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --bg: #090b1b;
+    --card: rgba(23,26,53,.94);
+    --text: #f5f5ff;
+    --muted: #a8abc4;
+    --border: rgba(255,255,255,.13);
+    --field: rgba(8,11,27,.65);
+    --soft: rgba(255,255,255,.07);
+}
+
+html[data-theme="light"] {
+    --bg: #f1f3ff;
+    --card: rgba(255,255,255,.94);
+    --text: #171a36;
+    --muted: #606887;
+    --border: rgba(25,30,70,.15);
+    --field: #f5f6ff;
+    --soft: rgba(40,45,100,.06);
+}
+
+body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "DM Sans", sans-serif;
+    overflow-x: hidden;
+    transition: background .3s, color .3s;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(150,150,255,.25) .7px, transparent .7px);
+    background-size: 34px 34px;
+    opacity: .2;
+}
+
+.ambient {
+    position: fixed;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    filter: blur(110px);
+    opacity: .22;
+    pointer-events: none;
+}
+
+.ambient.one {
+    background: #713bff;
+    top: 70px;
+    left: -180px;
+}
+
+.ambient.two {
+    background: #00b9e8;
+    right: -190px;
+    top: 370px;
+}
+
+/* HEADER */
+
+header {
+    height: 82px;
+    max-width: 1160px;
+    margin: auto;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    z-index: 2;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font: 700 15px "Space Grotesk", sans-serif;
+    letter-spacing: 1px;
+}
+
+.brand-icon {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: linear-gradient(135deg,#9b63ff,#4a8dff);
+    color: white;
+    font-size: 23px;
+    box-shadow: 0 5px 24px #7654ff55;
+}
+
+.brand-light {
+    color: var(--muted);
+    font-weight: 500;
+}
+
+.top-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.secure {
+    font-size: 10px;
+    letter-spacing: 1.3px;
+    color: var(--muted);
+}
+
+.secure i {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #52e5b4;
+    margin-right: 8px;
+}
+
+.theme-btn {
+    width: 39px;
+    height: 39px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--soft);
+    color: var(--text);
+    font-size: 20px;
+    cursor: pointer;
+}
+
+/* HERO */
+
+.hero {
+    text-align: center;
+    padding: 78px 20px 38px;
+    position: relative;
+}
+
+.eyebrow,
+.section-kicker {
+    font-size: 10px;
+    letter-spacing: 2px;
+    font-weight: 800;
+    color: var(--muted);
+}
+
+.eyebrow span {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #52e5b4;
+    margin-right: 8px;
+}
+
+.hero h1 {
+    font: 700 clamp(42px,7vw,70px)/1.08 "Space Grotesk",sans-serif;
+    letter-spacing: -3px;
+    margin: 23px 0 18px;
+}
+
+.hero h1 span {
+    background: linear-gradient(90deg,#b48aff,#6ca8ff,#55e6d2);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.hero-copy {
+    max-width: 570px;
+    margin: auto;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+/* DOWNLOAD CARD */
+
+.download-card {
+    width: min(700px, calc(100% - 36px));
+    margin: 20px auto 90px;
+    padding: 30px;
+    border: 1px solid var(--border);
+    border-radius: 23px;
+    background: var(--card);
+    box-shadow: 0 24px 90px rgba(0,0,0,.3), inset 0 1px rgba(255,255,255,.08);
+    position: relative;
+    backdrop-filter: blur(20px);
+}
+
+.card-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 28px;
+}
+
+.heading-icon {
+    width: 45px;
+    height: 45px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: linear-gradient(135deg,#8656f8,#398df7);
+    color: white;
+    font-size: 25px;
+}
+
+.card-heading h2 {
+    font: 600 19px "Space Grotesk",sans-serif;
+    margin-bottom: 4px;
+}
+
+.card-heading p {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+label {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+}
+
+.url-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 9px 7px 15px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: var(--field);
+}
+
+.link-icon {
+    color: #9d8bff;
+    font-size: 20px;
+}
+
+.url-box input {
+    flex: 1;
+    min-width: 0;
+    background: none;
+    border: 0;
+    outline: 0;
+    color: var(--text);
+    font: 14px "DM Sans",sans-serif;
+    padding: 10px 0;
+}
+
+.url-box input::placeholder {
+    color: var(--muted);
+    opacity: .65;
+}
+
+.paste-btn {
+    border: 0;
+    border-radius: 8px;
+    background: var(--soft);
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 10px 13px;
+    cursor: pointer;
+}
+
+.download-btn {
+    width: 100%;
+    margin-top: 15px;
+    padding: 16px 18px;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(100deg,#8b55f6,#477df7 58%,#27b9d5);
+    color: white;
+    font: 700 14px "DM Sans",sans-serif;
+    cursor: pointer;
+    box-shadow: 0 9px 25px #6556ed40;
+    transition: transform .2s, filter .2s;
+}
+
+.download-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+}
+
+.download-btn:disabled {
+    opacity: .65;
+    cursor: wait;
+    transform: none;
+}
+
+.download-btn span {
+    font-size: 19px;
+    margin-right: 9px;
+}
+
+.download-btn b {
+    float: right;
+    font-size: 18px;
+}
+
+.card-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.card-foot span:first-child {
+    color: #52cfa8;
+}
+
+/* PROGRESS */
+
+.progress-wrap {
+    margin-top: 20px;
+}
+
+.progress-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 9px;
+}
+
+.progress-track {
+    height: 5px;
+    border-radius: 10px;
+    background: var(--soft);
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 35%;
+    border-radius: 10px;
+    background: linear-gradient(90deg,#9b65ff,#4bcbe8);
+    animation: progress 1.5s ease-in-out infinite alternate;
+}
+
+.spinner {
+    width: 15px;
+    height: 15px;
+    border: 2px solid var(--border);
+    border-top-color: #a98bff;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes progress {
+    from { transform: translateX(-60%); }
+    to { transform: translateX(190%); }
+}
+
+.message {
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 12px;
+}
+
+.message.error { color: #ff929f; }
+.message.success { color: #52dcb0; }
+
+/* STEPS */
+
+.how {
+    max-width: 1000px;
+    margin: 0 auto 65px;
+    padding: 0 25px;
+    text-align: center;
+}
+
+.how h2 {
+    font: 600 30px "Space Grotesk",sans-serif;
+    margin: 12px 0 30px;
+}
+
+.steps {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 16px;
+    text-align: left;
+}
+
+.steps article {
+    position: relative;
+    padding: 23px;
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    background: var(--soft);
+    min-height: 190px;
+}
+
+.step-number {
+    position: absolute;
+    right: 19px;
+    top: 17px;
+    color: var(--muted);
+    font: 600 12px "Space Grotesk";
+}
+
+.step-icon {
+    width: 39px;
+    height: 39px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: linear-gradient(135deg,#8155e933,#3a9dff33);
+    color: #a98bff;
+    font-size: 22px;
+}
+
+.steps h3 {
+    font: 600 15px "Space Grotesk";
+    margin: 18px 0 8px;
+}
+
+.steps p {
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--muted);
+}
+
+/* NOTICE */
+
+.notice {
+    max-width: 950px;
+    margin: 0 auto 65px;
+    padding: 19px 22px;
+    display: flex;
+    gap: 14px;
+    border: 1px solid #e7b75c55;
+    border-radius: 14px;
+    background: rgba(231,183,92,.07);
+}
+
+.notice-icon {
+    color: #e7bd6d;
+    font-size: 20px;
+}
+
+.notice strong {
+    font-size: 12px;
+    color: #d9aa4d;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.notice p {
+    font-size: 11px;
+    line-height: 1.7;
+    color: var(--muted);
+}
+
+/* FOOTER */
+
+footer {
+    max-width: 1160px;
+    margin: auto;
+    padding: 24px 28px 30px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: .5px;
+}
+
+/* MOBILE */
+
+@media(max-width:650px) {
+    header {
+        height: 70px;
+        padding: 0 18px;
+    }
+
+    .secure { display: none; }
+
+    .hero {
+        padding-top: 62px;
+    }
+
+    .hero h1 {
+        letter-spacing: -2px;
+    }
+
+    .download-card {
+        padding: 22px;
+        margin-bottom: 70px;
+    }
+
+    .card-foot {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .steps {
+        grid-template-columns: 1fr;
+    }
+
+    .steps article {
+        min-height: 0;
+    }
+
+    .notice {
+        margin-left: 18px;
+        margin-right: 18px;
+    }
+
+    footer {
+        padding-left: 18px;
+        padding-right: 18px;
+        gap: 12px;
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="ambient one"></div>
+<div class="ambient two"></div>
+
+<header>
+    <div class="brand">
+        <span class="brand-icon">✦</span>
+        <span>GALAXY <span class="brand-light">DOWNLOADER</span></span>
+    </div>
+
+    <div class="top-actions">
+        <span class="secure"><i></i> SECURE MEDIA TOOL</span>
+        <button class="theme-btn" id="themeToggle" aria-label="Toggle theme">☼</button>
+    </div>
+</header>
+
+<main>
+
+<section class="hero">
+    <div class="eyebrow"><span></span> YOUR MEDIA. YOUR CONTROL.</div>
+
+    <h1>
+        Bring your videos<br>
+        <span>closer to you.</span>
+    </h1>
+
+    <p class="hero-copy">
+        A clean, fast way to save direct video and audio files
+        that you own or have permission to download.
+    </p>
+</section>
+
+<section class="download-card">
+
+    <div class="card-heading">
+        <div class="heading-icon">↓</div>
+        <div>
+            <h2>Start a download</h2>
+            <p>Paste a direct HTTPS media file link below</p>
+        </div>
+    </div>
+
+    <form id="downloadForm">
+
+        <label for="mediaUrl">MEDIA URL</label>
+
+        <div class="url-box">
+            <span class="link-icon">↗</span>
+
+            <input
+                id="mediaUrl"
+                type="url"
+                placeholder="https://example.com/video.mp4"
+                required
+                autocomplete="url"
+            >
+
+            <button type="button" id="pasteBtn" class="paste-btn">
+                PASTE
+            </button>
+        </div>
+
+        <button class="download-btn" id="downloadBtn" type="submit">
+            <span>↓</span> Download media <b>→</b>
+        </button>
+
+    </form>
+
+    <div class="progress-wrap" id="progressWrap" hidden>
+        <div class="progress-top">
+            <span id="progressLabel">Preparing download...</span>
+            <span class="spinner"></span>
+        </div>
+        <div class="progress-track">
+            <div class="progress-bar"></div>
+        </div>
+    </div>
+
+    <div class="message" id="message" role="status" aria-live="polite"></div>
+
+    <div class="card-foot">
+        <span>✓ No account required</span>
+        <span>✓ HTTPS only</span>
+        <span>✓ Authorized media</span>
+    </div>
+
+</section>
+
+<section class="how">
+    <div class="section-kicker">SIMPLE BY DESIGN</div>
+    <h2>Three steps. That's it.</h2>
+
+    <div class="steps">
+
+        <article>
+            <div class="step-number">01</div>
+            <div class="step-icon">⌁</div>
+            <h3>Copy a media link</h3>
+            <p>Use a direct link to an audio or video file hosted on an enabled domain.</p>
+        </article>
+
+        <article>
+            <div class="step-number">02</div>
+            <div class="step-icon">✧</div>
+            <h3>Paste it here</h3>
+            <p>Enter the link and start. The server checks the file type and size.</p>
+        </article>
+
+        <article>
+            <div class="step-number">03</div>
+            <div class="step-icon">↓</div>
+            <h3>Save your file</h3>
+            <p>Your browser receives the media file as a download.</p>
+        </article>
+
+    </div>
+</section>
+
+<aside class="notice">
+    <div class="notice-icon">ⓘ</div>
+    <div>
+        <strong>About YouTube links</strong>
+        <p>
+            This website does not extract or download videos from YouTube.
+            Use YouTube's official download features or YouTube Studio
+            for your own uploads. This tool supports direct media-file
+            URLs that you own or are authorized to download.
+        </p>
+    </div>
+</aside>
+
+</main>
+
+<footer>
+    <span>✦ GALAXY DOWNLOADER</span>
+    <span>Built for responsible downloads.</span>
+</footer>
+
+<script>
+const form = document.getElementById("downloadForm");
+const input = document.getElementById("mediaUrl");
+const button = document.getElementById("downloadBtn");
+const message = document.getElementById("message");
+const progress = document.getElementById("progressWrap");
+
+const themeToggle = document.getElementById("themeToggle");
+
+themeToggle.addEventListener("click", () => {
+    const html = document.documentElement;
+    const current = html.dataset.theme;
+
+    html.dataset.theme = current === "dark" ? "light" : "dark";
+    themeToggle.textContent = current === "dark" ? "☾" : "☼";
+});
+
+document.getElementById("pasteBtn").addEventListener("click", async () => {
+    try {
+        input.value = await navigator.clipboard.readText();
+
+        message.textContent = "Link pasted successfully. Check it and start your download.";
+        message.className = "message success";
+
+    } catch {
+        message.textContent = "Clipboard unavailable. Paste your link using Ctrl + V.";
+        message.className = "message";
+        input.focus();
+    }
+});
+
+form.addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    message.textContent = "";
+    message.className = "message";
+
+    progress.hidden = false;
+    button.disabled = true;
+    button.innerHTML = "<span>◌</span> Preparing download... <b>...</b>";
+
+    try {
+
+        const response = await fetch("/api/download", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                url: input.value.trim()
+            })
+        });
+
+        if (!response.ok) {
+            const data = await response.json().catch(() => ({}));
+            throw new Error(data.error || "Download failed.");
+        }
+
+        const blob = await response.blob();
+
+        const disposition = response.headers.get("Content-Disposition") || "";
+        const match = disposition.match(/filename="([^"]+)"/i);
+
+        const filename = match ? match[1] : "galaxy-download";
+
+        const objectUrl = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = objectUrl;
+        a.download = filename;
+
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+
+        message.textContent = "Your file is ready! Check your browser downloads.";
+        message.className = "message success";
+
+    } catch (error) {
+
+        message.textContent = error.message;
+        message.className = "message error";
+
+    } finally {
+
+        progress.hidden = true;
+        button.disabled = false;
+        button.innerHTML = "<span>↓</span> Download media <b>→</b>";
+
+    }
+
+});
+</script>
+
+</body>
+</html>
